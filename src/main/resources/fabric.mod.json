@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "adg-mod",
+  "version": "${version}",
+  "name": "ADG Mod",
+  "description": "Mod that helps break the andesite, diorite and granite blocks faster.",
+  "authors": [
+    "Shuuphe"
+  ],
+  "contact": {
+   "homepage": "https://modrinth.com/mod/adg-mod",
+   "issues": "https://github.com/al1-gif/adg-mod/issues",
+   "sources": "https://github.com/al1-gif/adg-mod"
+  },
+  "license": "MIT",
+  "icon": "assets/adg-mod/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.shuuphe.adgmod.ADGMod"
+    ],
+    "modmenu": [
+      "com.shuuphe.adgmod.config.ModMenuIntegration"
+    ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
+  }
+}
