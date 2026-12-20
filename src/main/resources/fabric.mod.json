@@ -13,7 +13,7 @@
    "sources": "https://github.com/al1-gif/adg-mod"
   },
   "license": "MIT",
-  "icon": "assets/adg-mod/icon.png",
+  "icon": "assets/adgmod/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

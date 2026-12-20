@@ -41,7 +41,7 @@ public class ADGModConfig {
     public List<String> adjacentBlocksAllowed = new ArrayList<>();
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("adg-mod.json");
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve(ADGMod.MOD_ID + ".json");
     private static ADGModConfig INSTANCE;
 
     public SneakMode sneakMode = SneakMode.SNEAK_ENABLE;
