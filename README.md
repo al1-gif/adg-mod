@@ -1,23 +1,51 @@
-<div align="center">
-
 # ADG Mod
 
-A Fabric mod that helps you break andesite, diorite and granite faster by mining the whole connected vein at once.
+<p align="center">
+  <img src="src/main/resources/assets/adgmod/icon.png" alt="ADG Mod icon" width="128">
+</p>
 
-# Requires
+**ADG Mod** is a QoL mod that makes mining **andesite, diorite and granite** less tedious.
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-26.3-green)](https://www.minecraft.net)
+It works with its default settings. Get **Cloth Config** and **Mod Menu** if u want to change them in game.
 
-[![Fabric](https://img.shields.io/badge/Mod%20Loader-Fabric-lightgrey)](https://fabricmc.net)
-
+## Requires
 [![Requires Fabric API](https://img.shields.io/badge/Requires-Fabric%20API-blue)](https://modrinth.com/mod/fabric-api)
 
-# Optional
+## Optional
 
 [![Optional Cloth Config](https://img.shields.io/badge/Optional-ClothConfig-yellow)](https://modrinth.com/mod/cloth-config)
 
 [![Optional Mod Menu](https://img.shields.io/badge/Optional-ModMenu-purple)](https://modrinth.com/mod/modmenu)
 
-Get Cloth Config and Mod Menu to change settings in-game. The file `config/adg-mod.json` is created the first time you save from that screen. Without them, the mod runs with its default settings.
+## Default behavior
 
-</div>
+```
+{
+"breakMode": "INSTANTANEOUS",
+"maxSizeAction": "ABORT",
+"adjacentStopMode": "STOP_ALL",
+"adjacentBlocksAllowed": [],
+"sneakMode": "SNEAK_ENABLE",
+"breakInCreative": false,
+"lootInCreative": true,
+"maxScanSize": 500,
+"minSize": 0,
+"maxSize": 100,
+"extraVeinBlocks": [],
+"durabilityPerBlock": 1.0,
+"preserveToolFromBreaking": true
+}
+
+```
+
+## Config Screen
+
+![General tab of the config screen](images/config-general.png)
+
+![ADG Blocks tab of the config screen](images/config-adg-blocks.png)
+
+The settings are saved here the first time u save from that screen:
+
+```
+config/adg-mod.json
+```
