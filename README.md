@@ -6,16 +6,7 @@
 
 **ADG Mod** is a QoL mod that makes mining **andesite, diorite and granite** less tedious.
 
-It works with its default settings. Get **Cloth Config** and **Mod Menu** if u want to change them in game.
-
-## Requires
-[![Requires Fabric API](https://img.shields.io/badge/Requires-Fabric%20API-blue)](https://modrinth.com/mod/fabric-api)
-
-## Optional
-
-[![Optional Cloth Config](https://img.shields.io/badge/Optional-ClothConfig-yellow)](https://modrinth.com/mod/cloth-config)
-
-[![Optional Mod Menu](https://img.shields.io/badge/Optional-ModMenu-purple)](https://modrinth.com/mod/modmenu)
+It works with its default settings. Everything can be changed in game from the Mods screen.
 
 ## Default behavior
 
@@ -40,12 +31,10 @@ It works with its default settings. Get **Cloth Config** and **Mod Menu** if u w
 
 ## Config Screen
 
-![General tab of the config screen](images/config-general.png)
-
-![ADG Blocks tab of the config screen](images/config-adg-blocks.png)
+![Configuration Screen](images/adg_quarry_local_configuration.png)
 
 The settings are saved here the first time u save from that screen:
 
 ```
-config/adg-mod.json
+config/adgmod-local.toml
 ```
