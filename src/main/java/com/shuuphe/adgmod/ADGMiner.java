@@ -118,20 +118,18 @@ public final class ADGMiner {
         boolean shouldDrop = !isCreative || config.lootInCreative;
 
         if (config.breakMode == ADGModConfig.BreakMode.CASCADE) {
-            if (!canAffordBlock(tool, config)) {
+            if (!payForBlock(tool, player, config)) {
                 return;
             }
-            damageForOneBlock(tool, player, config);
             cascadeMine(level, origin, targetBlock, vein);
             return;
         }
 
         List<BlockPos> blocksToBreak = new ArrayList<>();
         for (BlockPos pos : vein) {
-            if (!canAffordBlock(tool, config)) {
+            if (!payForBlock(tool, player, config)) {
                 break;
             }
-            damageForOneBlock(tool, player, config);
             blocksToBreak.add(pos);
         }
 
@@ -143,23 +141,30 @@ public final class ADGMiner {
         }
     }
 
-    private static boolean canAffordBlock(ItemStack tool, ADGModConfig config) {
+    private static boolean payForBlock(ItemStack tool, Player player, ADGModConfig config) {
+        // fixes the issue of blocks being broken more than the durability of tool when preserve tool breaking is off.
+        if (tool.isEmpty()) {
+            return false;
+        }
         if (!tool.isDamageableItem() || config.durabilityPerBlock <= 0) {
             return true;
         }
-        int remaining = tool.getMaxDamage() - tool.getDamageValue();
-        int threshold = config.preserveToolFromBreaking ? 1 : 0;
-        return remaining > threshold;
-    }
-
-    private static void damageForOneBlock(ItemStack tool, Player player, ADGModConfig config) {
-        if (config.durabilityPerBlock <= 0) {
-            return;
-        }
         int amount = rollPerBlockAmount(config.durabilityPerBlock);
-        if (amount > 0) {
-            tool.hurtAndBreak(amount, player, EquipmentSlot.MAINHAND);
+        if (amount <= 0) {
+            return true;
         }
+        int remaining = tool.getMaxDamage() - tool.getDamageValue();
+        if (config.preserveToolFromBreaking) {
+            // 2 cause vanilla takes 1 more for the block you mined after dis event runs
+            if (remaining - amount < 2) {
+                return false;
+            }
+        } else if (remaining <= 1) {
+            // 1 for block we mined
+            return false;
+        }
+        tool.hurtAndBreak(amount, player, EquipmentSlot.MAINHAND);
+        return true;
     }
 
     private static int rollPerBlockAmount(double durabilityPerBlock) {

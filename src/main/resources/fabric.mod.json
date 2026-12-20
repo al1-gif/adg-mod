@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "adg-mod",
   "version": "${version}",
-  "name": "ADG Mod",
+  "name": "ADG Quarry",
   "description": "Mod that helps break the andesite, diorite and granite blocks faster.",
   "authors": [
     "Shuuphe"
   ],
   "contact": {
-   "homepage": "https://modrinth.com/mod/adg-mod",
+   "homepage": "https://github.com/al1-gif",
    "issues": "https://github.com/al1-gif/adg-mod/issues",
    "sources": "https://github.com/al1-gif/adg-mod"
   },

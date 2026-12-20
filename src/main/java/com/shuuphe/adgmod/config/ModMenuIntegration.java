@@ -47,6 +47,21 @@ public class ModMenuIntegration implements ModMenuApi {
                     .setSaveConsumer(newValue -> config.lootInCreative = newValue)
                     .build());
 
+            general.addEntry(entryBuilder.startDoubleField(
+                            Component.translatable("option.adg-mod.durability_per_block"), config.durabilityPerBlock)
+                    .setDefaultValue(1.0)
+                    .setMin(0.0)
+                    .setTooltip(Component.translatable("option.adg-mod.durability_per_block.tooltip"))
+                    .setSaveConsumer(newValue -> config.durabilityPerBlock = newValue)
+                    .build());
+
+            general.addEntry(entryBuilder.startBooleanToggle(
+                            Component.translatable("option.adg-mod.preserve_tool_from_breaking"), config.preserveToolFromBreaking)
+                    .setDefaultValue(true)
+                    .setTooltip(Component.translatable("option.adg-mod.preserve_tool_from_breaking.tooltip"))
+                    .setSaveConsumer(newValue -> config.preserveToolFromBreaking = newValue)
+                    .build());
+
             ConfigCategory blocks = builder.getOrCreateCategory(Component.translatable("category.adg-mod.adg_blocks"));
 
             blocks.addEntry(entryBuilder.startEnumSelector(
