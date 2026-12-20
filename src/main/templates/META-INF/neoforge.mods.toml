@@ -1,0 +1,37 @@
+
+license="${mod_license}"
+
+[[mods]] #mandatory
+
+modId="${mod_id}" #mandatory
+
+version="${mod_version}" #mandatory
+
+displayName="${mod_name}" #mandatory
+
+authors="Shuuphe"
+displayURL="https://github.com/al1-gif/adg-mod"
+issueTrackerURL="https://github.com/al1-gif/adg-mod/issues"
+iconFile="assets/adgmod/icon.png"
+bannerFile="assets/adgmod/icon.png"
+
+description='''
+Mod that helps break the andesite, diorite and granite blocks faster.
+'''
+
+#[[accessTransformers]]
+#file="META-INF/accesstransformer.cfg"
+
+[[dependencies.${mod_id}]] #optional
+    modId="neoforge" #mandatory
+    type="required" #mandatory
+    versionRange="[${neo_version},)" #mandatory
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

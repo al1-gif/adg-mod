@@ -1,6 +1,5 @@
 package com.shuuphe.adgmod;
 
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -11,6 +10,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 import com.shuuphe.adgmod.config.ADGModConfig;
 
@@ -21,6 +25,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@EventBusSubscriber(modid = ADGMod.MOD_ID)
 public final class ADGMiner {
 
     private ADGMiner() {
@@ -32,40 +37,78 @@ public final class ADGMiner {
             Blocks.GRANITE
     );
 
-    private static Set<Block> veinBlocks(ADGModConfig config) {
+    private record Settings(
+            ADGModConfig.SneakMode sneakMode,
+            boolean breakInCreative,
+            boolean lootInCreative,
+            double durabilityPerBlock,
+            boolean preserveToolFromBreaking,
+            ADGModConfig.BreakMode breakMode,
+            int maxScanSize,
+            int minSize,
+            int maxSize,
+            ADGModConfig.MaxSizeAction maxSizeAction,
+            List<? extends String> adjacentBlocksAllowed,
+            ADGModConfig.AdjacentStopMode adjacentStopMode,
+            List<? extends String> extraVeinBlocks
+    ) {
+        static Settings read() {
+            return new Settings(
+                    ADGModConfig.SNEAK_MODE.get(),
+                    ADGModConfig.BREAK_IN_CREATIVE.get(),
+                    ADGModConfig.LOOT_IN_CREATIVE.get(),
+                    ADGModConfig.DURABILITY_PER_BLOCK.get(),
+                    ADGModConfig.PRESERVE_TOOL_FROM_BREAKING.get(),
+                    ADGModConfig.BREAK_MODE.get(),
+                    ADGModConfig.MAX_SCAN_SIZE.get(),
+                    ADGModConfig.MIN_SIZE.get(),
+                    ADGModConfig.MAX_SIZE.get(),
+                    ADGModConfig.MAX_SIZE_ACTION.get(),
+                    ADGModConfig.ADJACENT_BLOCKS_ALLOWED.get(),
+                    ADGModConfig.ADJACENT_STOP_MODE.get(),
+                    ADGModConfig.EXTRA_VEIN_BLOCKS.get()
+            );
+        }
+    }
+
+    private static Set<Block> veinBlocks(Settings config) {
         Set<Block> result = new HashSet<>(BASE_VEIN_BLOCKS);
-        for (String idStr : config.extraVeinBlocks) {
+        for (String idStr : config.extraVeinBlocks()) {
             Identifier id = Identifier.tryParse(idStr);
-            if (id == null) {
+            if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) {
                 continue;
             }
-            Block block = BuiltInRegistries.BLOCK.getValue(id);
-            result.add(block);
+            result.add(BuiltInRegistries.BLOCK.getValue(id));
         }
         return result;
     }
 
-    private static Set<Block> adjacentAllowedBlocks(ADGModConfig config) {
-        return config.adjacentBlocksAllowed.stream()
-                .map(Identifier::tryParse)
-                .filter(id -> id != null)
-                .map(BuiltInRegistries.BLOCK::getValue)
-                .collect(java.util.stream.Collectors.toSet());
+    private static Set<Block> adjacentAllowedBlocks(Settings config) {
+        Set<Block> result = new HashSet<>();
+        for (String idStr : config.adjacentBlocksAllowed()) {
+            Identifier id = Identifier.tryParse(idStr);
+            if (id == null || !BuiltInRegistries.BLOCK.containsKey(id)) {
+                continue;
+            }
+            result.add(BuiltInRegistries.BLOCK.getValue(id));
+        }
+        return result;
     }
 
-    public static void register() {
-        PlayerBlockBreakEvents.AFTER.register(ADGMiner::onBlockBreak);
-    }
-
-    private static void onBlockBreak(Level level, Player player, BlockPos origin,
-                                     BlockState state, net.minecraft.world.level.block.entity.BlockEntity blockEntity) {
-        if (level.isClientSide()) {
+    // LOWEST for now
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBlockBreak(BreakBlockEvent event) {
+        if (!(event.getLevel() instanceof Level level) || level.isClientSide()) {
             return;
         }
 
-        ADGModConfig config = ADGModConfig.get();
+        Player player = event.getPlayer();
+        BlockPos origin = event.getPos().immutable();
+        BlockState state = event.getState();
 
-        switch (config.sneakMode) {
+        Settings config = Settings.read();
+
+        switch (config.sneakMode()) {
             case SNEAK_ENABLE -> {
                 if (!player.isShiftKeyDown()) {
                     return;
@@ -81,7 +124,7 @@ public final class ADGMiner {
         }
 
         boolean isCreative = player.isCreative();
-        if (isCreative && !config.breakInCreative) {
+        if (isCreative && !config.breakInCreative()) {
             return;
         }
 
@@ -104,24 +147,24 @@ public final class ADGMiner {
         LinkedHashSet<BlockPos> vein = scanResult.vein;
         int veinSize = vein.size() + 1;
 
-        if (veinSize < config.minSize) {
+        if (veinSize < config.minSize()) {
             return;
         }
 
-        if (veinSize > config.maxSize) {
-            if (config.maxSizeAction == ADGModConfig.MaxSizeAction.ABORT) {
+        if (veinSize > config.maxSize()) {
+            if (config.maxSizeAction() == ADGModConfig.MaxSizeAction.ABORT) {
                 return;
             }
-            vein = capVein(vein, config.maxSize - 1);
+            vein = capVein(vein, config.maxSize() - 1);
         }
 
-        boolean shouldDrop = !isCreative || config.lootInCreative;
+        boolean shouldDrop = !isCreative || config.lootInCreative();
 
-        if (config.breakMode == ADGModConfig.BreakMode.CASCADE) {
+        if (config.breakMode() == ADGModConfig.BreakMode.CASCADE) {
             if (!payForBlock(tool, player, config)) {
                 return;
             }
-            cascadeMine(level, origin, targetBlock, vein);
+            queueCascade(level, origin, targetBlock, vein);
             return;
         }
 
@@ -141,20 +184,20 @@ public final class ADGMiner {
         }
     }
 
-    private static boolean payForBlock(ItemStack tool, Player player, ADGModConfig config) {
+    private static boolean payForBlock(ItemStack tool, Player player, Settings config) {
         // fixes the issue of blocks being broken more than the durability of tool when preserve tool breaking is off.
         if (tool.isEmpty()) {
             return false;
         }
-        if (!tool.isDamageableItem() || config.durabilityPerBlock <= 0) {
+        if (!tool.isDamageableItem() || config.durabilityPerBlock() <= 0) {
             return true;
         }
-        int amount = rollPerBlockAmount(config.durabilityPerBlock);
+        int amount = rollPerBlockAmount(config.durabilityPerBlock());
         if (amount <= 0) {
             return true;
         }
         int remaining = tool.getMaxDamage() - tool.getDamageValue();
-        if (config.preserveToolFromBreaking) {
+        if (config.preserveToolFromBreaking()) {
             // 2 cause vanilla takes 1 more for the block you mined after dis event runs
             if (remaining - amount < 2) {
                 return false;
@@ -187,7 +230,7 @@ public final class ADGMiner {
     private record VeinScanResult(LinkedHashSet<BlockPos> vein, boolean aborted) {
     }
 
-    private static VeinScanResult scanVein(Level level, BlockPos origin, Block targetBlock, ADGModConfig config) {
+    private static VeinScanResult scanVein(Level level, BlockPos origin, Block targetBlock, Settings config) {
         LinkedHashSet<BlockPos> vein = new LinkedHashSet<>();
         Set<BlockPos> visited = new HashSet<>();
         visited.add(origin);
@@ -196,7 +239,7 @@ public final class ADGMiner {
 
         Set<Block> allowedAdjacent = adjacentAllowedBlocks(config);
 
-        while (!queue.isEmpty() && vein.size() < config.maxScanSize) {
+        while (!queue.isEmpty() && vein.size() < config.maxScanSize()) {
             BlockPos pos = queue.poll();
 
             boolean touchesDisallowed = false;
@@ -214,7 +257,7 @@ public final class ADGMiner {
             }
 
             if (touchesDisallowed) {
-                if (config.adjacentStopMode == ADGModConfig.AdjacentStopMode.STOP_ALL) {
+                if (config.adjacentStopMode() == ADGModConfig.AdjacentStopMode.STOP_ALL) {
                     return new VeinScanResult(new LinkedHashSet<>(), true);
                 }
                 continue;
@@ -228,7 +271,7 @@ public final class ADGMiner {
                 if (neighborState.is(targetBlock)) {
                     visited.add(neighbor);
                     vein.add(neighbor);
-                    if (vein.size() >= config.maxScanSize) {
+                    if (vein.size() >= config.maxScanSize()) {
                         break;
                     }
                     queue.add(neighbor);
@@ -255,7 +298,12 @@ public final class ADGMiner {
         return capped;
     }
 
-    private static void cascadeMine(Level level, BlockPos origin, Block targetBlock, LinkedHashSet<BlockPos> vein) {
+    private record PendingCascade(Level level, BlockPos origin, BlockPos source, BlockState state) {
+    }
+
+    private static final List<PendingCascade> PENDING_CASCADES = new ArrayList<>();
+
+    private static void queueCascade(Level level, BlockPos origin, Block targetBlock, LinkedHashSet<BlockPos> vein) {
         BlockPos source = null;
         for (BlockPos pos : vein) {
             if (level.getBlockState(pos).is(targetBlock)) {
@@ -266,7 +314,26 @@ public final class ADGMiner {
             return;
         }
         BlockState sourceState = level.getBlockState(source);
-        level.setBlock(origin, sourceState, Block.UPDATE_ALL);
         level.removeBlock(source, false);
+        PENDING_CASCADES.add(new PendingCascade(level, origin, source, sourceState));
+    }
+
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (PENDING_CASCADES.isEmpty()) {
+            return;
+        }
+        Level level = event.getLevel();
+        PENDING_CASCADES.removeIf(pending -> {
+            if (pending.level() != level) {
+                return false;
+            }
+            if (level.getBlockState(pending.origin()).isAir()) {
+                level.setBlock(pending.origin(), pending.state(), Block.UPDATE_ALL);
+            } else if (level.getBlockState(pending.source()).isAir()) {
+                level.setBlock(pending.source(), pending.state(), Block.UPDATE_ALL);
+            }
+            return true;
+        });
     }
 }

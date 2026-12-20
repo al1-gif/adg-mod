@@ -1,23 +1,25 @@
 package com.shuuphe.adgmod;
 
-import net.fabricmc.api.ModInitializer;
-
+import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
-
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-public class ADGMod implements ModInitializer {
-	public static final String MOD_ID = "adg-mod";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+import com.shuuphe.adgmod.config.ADGModConfig;
 
-	@Override
-	public void onInitialize() {
-		LOGGER.info("Hello Everynyan~...");
-		ADGMiner.register();
-	}
+@Mod(ADGMod.MOD_ID)
+public class ADGMod {
+    public static final String MOD_ID = "adgmod";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
-	public static Identifier id(String path) {
-		return Identifier.tryParse(MOD_ID + ":" + path);
-	}
+    public ADGMod(ModContainer container) {
+        LOGGER.info("Hello Everynyan~...");
+        container.registerConfig(ModConfig.Type.LOCAL, ADGModConfig.SPEC);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.tryParse(MOD_ID + ":" + path);
+    }
 }
