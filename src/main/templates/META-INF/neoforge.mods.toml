@@ -25,7 +25,7 @@ Mod that helps break the andesite, diorite and granite blocks faster.
 [[dependencies.${mod_id}]] #optional
     modId="neoforge" #mandatory
     type="required" #mandatory
-    versionRange="[${neo_version},)" #mandatory
+    versionRange="[26.4.0.0-beta,)" #mandatory
     ordering="NONE"
     side="BOTH"
 
